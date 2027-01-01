@@ -1,0 +1,39 @@
+# Runs the whole application: docker compose up --build
+#
+# The calculator opens at http://localhost:5173. The page runs in your browser,
+# so it reaches the backend through the port published on your machine
+# (http://localhost:8080), not through the Docker network. That is why the two
+# addresses below must agree with the published ports.
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      # The origin the page is served from; the backend allows only this one (CORS).
+      CORS_ALLOWED_ORIGIN: http://localhost:5173
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # The address the browser calls the backend at.
+        VITE_API_BASE_URL: http://localhost:8080
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped

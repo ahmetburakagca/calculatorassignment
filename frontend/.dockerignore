@@ -1,0 +1,9 @@
+# Installed and generated inside the image, or not needed to build it.
+node_modules
+dist
+coverage
+*.local
+Dockerfile
+.dockerignore
+.gitignore
+README.md

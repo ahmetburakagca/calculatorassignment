@@ -1,0 +1,7 @@
+# Not needed to build the image.
+/backend
+coverage.out
+coverage.html
+Dockerfile
+.dockerignore
+.gitignore
